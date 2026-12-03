@@ -1,0 +1,5 @@
+(let ((x (+ 10 4)))
+  (let ((y (+ x x)))
+    (if (= y 28)
+        (print (+ y x))
+        (print 0))))
