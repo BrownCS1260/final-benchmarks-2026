@@ -1,0 +1,5 @@
+(define (loop i acc)
+    (if (< i 10) (loop (add1 i) (+ acc 2)) acc))
+(define (loop2 i acc)
+    (if (< i 10) (loop2 (add1 i) (+ acc 3)) acc))
+(+ (loop 0 0) (loop2 0 0))
