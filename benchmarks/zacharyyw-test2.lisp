@@ -1,0 +1,5 @@
+(define (f x y) (- x y))
+(define (sum n acc) (if (= n 0) acc (sum (sub1 n) (+ n acc))))
+(let ((x 1))
+  (let ((y 5))
+    (+ (+ (f y x) (f x y)) (sum 10 0))))

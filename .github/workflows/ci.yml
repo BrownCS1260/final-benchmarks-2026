@@ -1,32 +1,39 @@
-name: Validate tests against reference
-on: 
-    pull_request: 
-        types: [opened, review_requested, ready_for_review, edited, synchronize]
-    issue_comment:
-        types: [created, deleted]
+name: Validate benchmarks against reference
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review, review_requested]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
   tests:
-    name: Check that tests are valid
+    name: Validate merged benchmarks
     if: github.repository_owner == 'browncs1260'
     runs-on: ubuntu-latest
     container:
-        image: jiahuac/cs1260:main
-        options: --user root  
+      image: jiahuac/cs1260@sha256:3404c919df97bb67b955232c182dc31cb98dada1205e8b1f3bbaba5e33061bca
+      options: --user root
     steps:
       - name: Check out assignments repo
         uses: actions/checkout@v4
         with:
-            repository: 'BrownCS1260-fall-2023/finalhw-stencil'
-            submodules: recursive
-            path: 'hw'
+          repository: BrownCS1260-fall-2023/finalhw-stencil
+          ref: d56f2cfff74997735a2a6597757780e9ea9b1616
+          submodules: recursive
+          path: hw
+          persist-credentials: false
       - name: Check out benchmark tests repo
         uses: actions/checkout@v4
         with:
-            path: 'hw/benchmarks'
-            ref: ${{ github.event.pull_request.head.sha }}
-      - name: echo commit 
-        run: echo "sha is ${{ github.event.pull_request.head.sha }}"
+          # The event commit is the proposed merge for a PR and the pushed commit for main.
+          ref: ${{ github.sha }}
+          path: hw/benchmarks
+          persist-credentials: false
       - name: Run benchmarks
-        working-directory: 'hw/benchmarks'
+        working-directory: hw/benchmarks
         run: chmod -R 1777 ../ && su - cs1260_user -c "cd $(pwd) && eval \$(opam env) && python3 bench.py --repeat 1"
-    
